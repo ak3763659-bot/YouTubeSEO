@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YouTube SEO Assistant — SEO Suggestions Generator</title>
+  <style>
+    /* Reset and base */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #e0e6f3;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      padding: 40px 10px 80px;
+    }
+    header {
+      text-align: center;
+      user-select: none;
+      margin-bottom: 40px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 3rem;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      color: #a0c9ff;
+      text-shadow: 0 0 10px #74a9ff88;
+    }
+    header p {
+      margin-top: 10px;
+      font-weight: 600;
+      font-size: 1.15rem;
+      color: #90aaffcc;
+      letter-spacing: 0.05em;
+    }
+    main {
+      background: rgba(24, 32, 47, 0.85);
+      width: 100%;
+      max-width: 720px;
+      border-radius: 20px;
+      padding: 40px 40px 50px;
+      box-shadow: 0 10px 40px rgba(40, 60, 90, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #5470ff66;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-top: 20px;
+      margin-bottom: 8px;
+      font-size: 1.1rem;
+      color: #a9baffcc;
+    }
+    input[type=text], select, textarea {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 2px solid #3b52ff88;
+      font-size: 1rem;
+      color: #222;
+      font-weight: 600;
+      transition: border-color 0.3s ease;
+      background: #eef3ff;
+      box-shadow: inset 0 2px 6px #b0c5ff88;
+      resize: none;
+      user-select: text;
+    }
+    input[type=text]:focus, select:focus, textarea:focus {
+      border-color: #5470ff;
+      outline: none;
+      box-shadow: 0 0 10px #5470ffcc;
+      background: #f0f4ff;
+    }
+    textarea {
+      min-height: 160px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+
+    button.action-btn, .copy-btn {
+      margin-top: 25px;
+      background: linear-gradient(135deg, #5470ff, #1b49ff);
+      color: white;
+      padding: 16px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(84, 112, 255, 0.7);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+      user-select: none;
+      width: 100%;
+    }
+    button.action-btn:hover,
+    button.action-btn:focus,
+    .copy-btn:hover,
+    .copy-btn:focus {
+      background: linear-gradient(135deg, #1b49ff, #5470ff);
+      box-shadow: 0 10px 28px rgba(26, 70, 255, 1);
+      outline: none;
+    }
+
+    /* Results box */
+    .result-box {
+      background: #2e3b5a;
+      border-radius: 16px;
+      padding: 25px 30px;
+      margin-top: 28px;
+      box-shadow: 0 6px 16px rgba(84, 112, 255, 0.5);
+      position: relative;
+    }
+    .result-box h3 {
+      margin-top: 0;
+      color: #aac8ff;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      font-size: 1.5rem;
+      user-select: none;
+    }
+    .result-box p, .result-box textarea, .result-box span {
+      font-size: 1.1rem;
+      line-height: 1.5;
+      color: #d7e0ffcc;
+      user-select: text;
+    }
+    .result-box textarea {
+      background: #eef3ff;
+      border: 2px solid #5470ffcc;
+      color: #222;
+      font-weight: 600;
+      user-select: text;
+      width: 100%;
+      margin-top: 6px;
+      border-radius: 10px;
+    }
+    /* Copy button inside results */
+    .copy-btn {
+      width: auto;
+      padding: 8px 16px;
+      font-size: 1rem;
+      position: absolute;
+      top: 22px;
+      right: 22px;
+      background: #5470ffaa;
+      box-shadow: 0 4px 10px rgba(84, 112, 255, 0.9);
+      user-select: none;
+      border-radius: 10px;
+    }
+    .copy-btn:hover {
+      background: #1b49ffcc;
+    }
+    /* For paragraph copyable text container */
+    .copy-container {
+      position: relative;
+      padding-right: 90px;
+      margin-top: 15px;
+    }
+
+    /* Checkbox container */
+    .checkbox-group {
+      display: flex;
+      gap: 25px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .checkbox-group label {
+      font-weight: 600;
+      font-size: 1rem;
+      color: #a9baffcc;
+      user-select: none;
+      cursor: pointer;
+    }
+    .checkbox-group input[type="checkbox"] {
+      margin-right: 8px;
+      cursor: pointer;
+    }
+
+    /* Responsive */
+    @media (max-width: 520px) {
+      header h1 {
+        font-size: 2rem;
+      }
+      button.action-btn {
+        font-size: 1rem;
+        padding: 14px;
+      }
+      .copy-btn {
+        padding: 6px 12px;
+        font-size: 0.9rem;
+        top: 14px;
+        right: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>YouTube SEO Assistant</h1>
+  <p>Generate tags, hashtags, and description for your videos</p>
+</header>
+
+<main aria-live="polite" aria-label="SEO Suggestions Generator" role="main">
+
+  <label for="videoTopic">Video Topic:</label>
+  <input type="text" id="videoTopic" placeholder="E.g., Cooking pasta" autocomplete="off" />
+
+  <label for="videoCategory">Video Category:</label>
+  <select id="videoCategory" aria-describedby="videoCategoryHelp">
+    <option value="">-- Select Category --</option>
+    <option value="Education">Education</option>
+    <option value="Entertainment">Entertainment</option>
+    <option value="Tech">Tech</option>
+    <option value="Gaming">Gaming</option>
+    <option value="Lifestyle">Lifestyle</option>
+    <option value="Music">Music</option>
+  </select>
+  <small id="videoCategoryHelp" style="color:#7a89bf;">Choose the best category that fits your video.</small>
+
+  <label for="videoType">Video Type:</label>
+  <select id="videoType" aria-describedby="videoTypeHelp">
+    <option value="">-- Select Type --</option>
+    <option value="Tutorial">Tutorial</option>
+    <option value="Review">Review</option>
+    <option value="Vlog">Vlog</option>
+    <option value="Comedy">Comedy</option>
+    <option value="Unboxing">Unboxing</option>
+  </select>
+  <small id="videoTypeHelp" style="color:#7a89bf;">What kind of video is this?</small>
+
+  <label>What do you want to generate?</label>
+  <div class="checkbox-group" role="group" aria-labelledby="generate-options">
+    <label><input type="checkbox" id="wantTags" checked /> Tags</label>
+    <label><input type="checkbox" id="wantHashtags" checked /> Hashtags</label>
+    <label><input type="checkbox" id="wantDescription" checked /> Description</label>
+  </div>
+
+  <button class="action-btn" id="generateSEOBtn">Generate</button>
+
+  <section id="seoResults" class="result-box" style="display:none;" tabindex="0" aria-live="polite" aria-label="Generated SEO Suggestions">
+    <h3>SEO Suggestions:</h3>
+
+    <div class="copy-container" id="tagsResult" style="display:none;">
+      <p><strong>Tags:</strong> <span id="seoTags"></span></p>
+      <button class="copy-btn" data-copy-target="seoTags" aria-label="Copy tags">Copy Tags</button>
+    </div>
+
+    <div class="copy-container" id="hashtagsResult" style="display:none;">
+      <p><strong>Hashtags:</strong> <span id="seoHashtags"></span></p>
+      <button class="copy-btn" data-copy-target="seoHashtags" aria-label="Copy hashtags">Copy Hashtags</button>
+    </div>
+
+    <div class="copy-container" id="descriptionResult" style="display:none;">
+      <p><strong>Description:</strong></p>
+      <textarea id="seoDescription" readonly></textarea>
+      <button class="copy-btn" data-copy-target="seoDescription" aria-label="Copy description">Copy Description</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Copy to clipboard helper
+  function copyText(elementOrId) {
+    let textToCopy = '';
+    if (typeof elementOrId === 'string') {
+      const el = document.getElementById(elementOrId);
+      if (!el) return;
+      if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
+        textToCopy = el.value;
+      } else {
+        textToCopy = el.textContent;
+      }
+    } else {
+      if (elementOrId.tagName === 'TEXTAREA' || elementOrId.tagName === 'INPUT') {
+        textToCopy = elementOrId.value;
+      } else {
+        textToCopy = elementOrId.textContent;
+      }
+    }
+    navigator.clipboard.writeText(textToCopy).then(() => {
+      alert('Copied to clipboard!');
+    }).catch(() => {
+      alert('Failed to copy!');
+    });
+  }
+
+  // Attach copy button listeners
+  document.addEventListener('click', (e) => {
+    if(e.target.classList.contains('copy-btn')) {
+      const targetId = e.target.getAttribute('data-copy-target');
+      if(targetId) copyText(targetId);
+    }
+  });
+
+  // Generate SEO suggestions
+  document.getElementById('generateSEOBtn').addEventListener('click', () => {
+    const topic = document.getElementById('videoTopic').value.trim();
+    const category = document.getElementById('videoCategory').value;
+    const type = document.getElementById('videoType').value;
+
+    if (!topic) {
+      alert('Please enter the video topic.');
+      return;
+    }
+    if (!category) {
+      alert('Please select a video category.');
+      return;
+    }
+    if (!type) {
+      alert('Please select a video type.');
+      return;
+    }
+
+    const wantTags = document.getElementById('wantTags').checked;
+    const wantHashtags = document.getElementById('wantHashtags').checked;
+    const wantDescription = document.getElementById('wantDescription').checked;
+
+    if (!wantTags && !wantHashtags && !wantDescription) {
+      alert('Please select at least one option to generate.');
+      return;
+    }
+
+    // Generate Tags - split topic words + category + type + some generic keywords
+    let tags = [];
+    // Split topic into words (remove short words)
+    const topicWords = topic.split(/\s+/).filter(w => w.length > 2).map(w => w.toLowerCase());
+    tags.push(...topicWords);
+    tags.push(category.toLowerCase());
+    tags.push(type.toLowerCase());
+    tags.push("youtube", "video", "tutorial", "howto");
+
+    // Remove duplicates & limit to 15 tags
+    tags = [...new Set(tags)].slice(0, 15);
+
+    // Generate Hashtags - # + topic words + category + type, max 10 hashtags
+    let hashtags = [];
+    hashtags.push(...topicWords.map(w => "#" + w.replace(/[^a-z0-9]/gi, '')));
+    hashtags.push("#" + category.toLowerCase().replace(/[^a-z0-9]/gi, ''));
+    hashtags.push("#" + type.toLowerCase().replace(/[^a-z0-9]/gi, ''));
+
+    hashtags = [...new Set(hashtags)].slice(0, 10);
+
+    // Generate Description
+    let description = `Welcome to this ${type.toLowerCase()} on ${topic} in the category of ${category}. In this video, you will learn everything you need to know about ${topic}. Don't forget to like, share, and subscribe for more great content!\n\n`;
+    description += "Tags: " + tags.join(", ") + "\n";
+    description += "Hashtags: " + hashtags.join(" ") + "\n";
+    description += "\nThanks for watching!";
+
+    // Show results accordingly
+    const seoResults = document.getElementById('seoResults');
+
+    // Tags
+    if (wantTags) {
+      document.getElementById('tagsResult').style.display = 'block';
+      document.getElementById('seoTags').textContent = tags.join(", ");
+    } else {
+      document.getElementById('tagsResult').style.display = 'none';
+    }
+
+    // Hashtags
+    if (wantHashtags) {
+      document.getElementById('hashtagsResult').style.display = 'block';
+      document.getElementById('seoHashtags').textContent = hashtags.join(" ");
+    } else {
+      document.getElementById('hashtagsResult').style.display = 'none';
+    }
+
+    // Description
+    if (wantDescription) {
+      document.getElementById('descriptionResult').style.display = 'block';
+      document.getElementById('seoDescription').value = description;
+    } else {
+      document.getElementById('descriptionResult').style.display = 'none';
+    }
+
+    seoResults.style.display = 'block';
+    seoResults.focus();
+  });
+</script>
+
+</body>
+</html>
